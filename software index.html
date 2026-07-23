@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Classification Challenge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a365d;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background-color: #2b6cb0;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #ebf8ff;
+            font-size: 2em;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background-color: #2c5282;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .card-area {
+            background-color: #ebf8ff;
+            color: #2d3748;
+            padding: 25px;
+            border-radius: 8px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 1em;
+            color: #4a5568;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-category {
+            background-color: #3182ce;
+            color: white;
+            border: 2px solid #63b3ed;
+            padding: 15px 10px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-category:hover {
+            background-color: #4299e1;
+            transform: translateY(-2px);
+        }
+
+        .btn-category:active {
+            transform: translateY(0);
+        }
+
+        .feedback {
+            height: 30px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        .correct { color: #68d391; }
+        .incorrect { color: #fc8181; }
+
+        .hidden { display: none !important; }
+
+        #start-screen, #end-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background-color: #48bb78;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #38a169;
+        }
+
+        @media (max-width: 600px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <h1>Chapter III: Software Challenge</h1>
+        <p>Test your knowledge of System, Application, and Specialized Software!</p>
+        <p>Sort each term or example into its correct category to earn points.</p>
+        <button class="action-btn" onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Gameplay Screen -->
+    <div id="game-screen" class="hidden">
+        <div class="stats-bar">
+            <span>Score: <span id="score">0</span></span>
+            <span>Item: <span id="current-item">1</span>/<span id="total-items">0</span></span>
+        </div>
+
+        <div class="card-area">
+            <div id="card-title" class="card-title">Item Title</div>
+            <div id="card-desc" class="card-desc">Description or detail goes here</div>
+        </div>
+
+        <p>Select the correct Software Category:</p>
+        <div class="categories-grid">
+            <button class="btn-category" onclick="checkAnswer('System')">1. System Software</button>
+            <button class="btn-category" onclick="checkAnswer('Application')">2. Application Software</button>
+            <button class="btn-category" onclick="checkAnswer('Specialized')">3. Specialized Software</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="hidden">
+        <h1>Game Over!</h1>
+        <p>Your Final Score: <span id="final-score">0</span></p>
+        <p id="performance-msg"></p>
+        <button class="action-btn" onclick="startGame()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const items = [
+        { title: "Operating Systems (OS)", desc: "Boots the computer and manages memory, CPU, and storage (e.g., Windows, macOS).", category: "System" },
+        { title: "Device Drivers", desc: "Allows the OS to communicate with hardware like printers and graphics cards.", category: "System" },
+        { title: "Language Processors", desc: "Converts high-level languages like Java, C++, and Python into machine code.", category: "System" },
+        { title: "Firmware", desc: "Embedded software controlling hardware functions in routers or cameras.", category: "System" },
+        { title: "Desktop Applications", desc: "Programs like Microsoft Word, Excel, or Adobe Photoshop.", category: "Application" },
+        { title: "Mobile Applications", desc: "Smartphone/tablet apps like Instagram, WhatsApp, or MyFitnessPal.", category: "Application" },
+        { title: "Web Applications", desc: "Browser-accessed software like Google Docs or online banking.", category: "Application" },
+        { title: "Enterprise Software", desc: "Supports large organizations with operations like CRM, ERP, and accounting.", category: "Application" },
+        { title: "Cloud-Based (SaaS)", desc: "Internet-accessible tools like Microsoft 365, Slack, and Google Workspace.", category: "Application" },
+        { title: "Programming Software", desc: "Developer tools including compilers, interpreters, and IDEs (e.g., VS Code, IntelliJ).", category: "Specialized" },
+        { title: "Database Management (DBMS)", desc: "Software for storing and retrieving data, such as MySQL or Oracle.", category: "Specialized" },
+        { title: "Embedded Systems", desc: "Integrated software inside devices like washing machines and automotive systems.", category: "Specialized" },
+        { title: "Artificial Intelligence (AI)", desc: "Performs tasks like machine learning, NLP, and predictive analytics.", category: "Specialized" },
+        { title: "Simulation Software", desc: "Creates virtual models for training in engineering, aviation, and healthcare.", category: "Specialized" }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let canAnswer = true;
+
+    function startGame() {
+        // Shuffle items
+        currentQuestions = [...items].sort(() => Math.random() - 0.5);
+        currentIndex = 0;
+        score = 0;
+        canAnswer = true;
+
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("end-screen").classList.add("hidden");
+        document.getElementById("game-screen").classList.remove("hidden");
+        document.getElementById("total-items").innerText = currentQuestions.length;
+
+        updateScore();
+        showQuestion();
+    }
+
+    function showQuestion() {
+        canAnswer = true;
+        document.getElementById("feedback").innerText = "";
+        document.getElementById("feedback").className = "feedback";
+
+        const current = currentQuestions[currentIndex];
+        document.getElementById("card-title").innerText = current.title;
+        document.getElementById("card-desc").innerText = current.desc;
+        document.getElementById("current-item").innerText = currentIndex + 1;
+    }
+
+    function checkAnswer(selectedCategory) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const current = currentQuestions[currentIndex];
+        const feedbackEl = document.getElementById("feedback");
+
+        if (selectedCategory === current.category) {
+            score += 10;
+            feedbackEl.innerText = "Correct! +10 Points";
+            feedbackEl.className = "feedback correct";
+        } else {
+            feedbackEl.innerText = `Incorrect! Correct Category: ${current.category} Software`;
+            feedbackEl.className = "feedback incorrect";
+        }
+
+        updateScore();
+
+        setTimeout(() => {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                showQuestion();
+            } else {
+                endGame();
+            }
+        }, 1500);
+    }
+
+    function updateScore() {
+        document.getElementById("score").innerText = score;
+    }
+
+    function endGame() {
+        document.getElementById("game-screen").classList.add("hidden");
+        document.getElementById("end-screen").classList.remove("hidden");
+        document.getElementById("final-score").innerText = score;
+
+        const maxScore = currentQuestions.length * 10;
+        const msgEl = document.getElementById("performance-msg");
+
+        if (score === maxScore) {
+            msgEl.innerText = "Perfect Score! You are a Software Category Master!";
+        } else if (score >= maxScore * 0.7) {
+            msgEl.innerText = "Great job! You know your software types well.";
+        } else {
+            msgEl.innerText = "Keep practicing! Review Chapter III and try again.";
+        }
+    }
+</script>
+
+</body>
+</html>
